@@ -2,49 +2,59 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>❤️ Kübra ❤️</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 
-body{
-    height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background: radial-gradient(circle at center, #0f0c29, #1a1a2e, #000);
-    font-family:'Segoe UI',sans-serif;
+html,body{
+    width:100%;
+    height:100%;
     overflow:hidden;
-    color:white;
-    position:relative;
+    overscroll-behavior:none;
+    touch-action:manipulation;
 }
 
-/* Yıldızlı arka plan */
+body{
+    position:fixed;      /* iOS/Android'de sayfa kaymasını engeller */
+    inset:0;
+    background: radial-gradient(circle at center, #0f0c29, #1a1a2e, #000);
+    font-family:'Segoe UI',sans-serif;
+    color:white;
+    -webkit-user-select:none;
+    user-select:none;
+}
+
+/* Yıldızlı arka plan (transform yerine background-position: taşma/kayma yapmaz) */
 body::before{
     content:"";
     position:absolute;
     inset:0;
-    background:url("https://www.transparenttextures.com/patterns/stardust.png");
+    background:url("https://www.transparenttextures.com/patterns/stardust.png") repeat;
     animation: stars 80s linear infinite;
     opacity:0.25;
+    pointer-events:none;
 }
 @keyframes stars{
-    from{transform:translate(0,0)}
-    to{transform:translate(-600px,-600px)}
+    from{background-position:0 0}
+    to{background-position:-600px -600px}
 }
 
 h1{
     position:absolute;
-    top:30px;
+    top:calc(env(safe-area-inset-top, 0px) + 24px);
+    left:5%;
     width:90%;
     text-align:center;
     font-size:clamp(20px,4vw,34px);
     background:linear-gradient(45deg,#ff2e63,#ff00c8,#00f5ff);
     -webkit-background-clip:text;
+    background-clip:text;
     -webkit-text-fill-color:transparent;
-    text-shadow:0 0 20px rgba(255,0,100,0.6);
     animation: glowTitle 3s infinite alternate;
+    pointer-events:none;
+    z-index:2;
 }
 @keyframes glowTitle{
     from{filter:brightness(1)}
@@ -52,9 +62,8 @@ h1{
 }
 
 .area{
-    position:relative;
-    width:100vw;
-    height:100vh;
+    position:absolute;
+    inset:0;
     overflow:hidden;
 }
 
@@ -68,6 +77,7 @@ h1{
     animation:pulse 1.4s infinite ease-in-out;
     filter:drop-shadow(0 0 10px currentColor)
            drop-shadow(0 0 25px currentColor);
+    touch-action:manipulation;
 }
 
 .heart::before,
@@ -92,35 +102,71 @@ h1{
     position:absolute;
     width:8px;
     height:8px;
+    margin:-4px 0 0 -4px;
     border-radius:50%;
     pointer-events:none;
 }
 
-/* 💖 Final Yazı */
+/* Final yazı */
 .final-message{
     position:fixed;
-    bottom:25px;
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 20px);
     left:50%;
+    width:max-content;
+    max-width:90%;
     transform:translateX(-50%) scale(0.8);
-    padding:18px 45px;
+    padding:16px 36px;
     font-size:clamp(18px,4vw,28px);
     border-radius:40px;
+    -webkit-backdrop-filter:blur(20px);
     backdrop-filter:blur(20px);
     background:rgba(255,255,255,0.08);
     border:1px solid rgba(255,255,255,0.25);
     box-shadow:0 0 25px rgba(255,0,120,0.5);
     opacity:0;
-    transition:all 1.2s ease;
+    pointer-events:none;
+    transition:opacity 1.2s ease, transform 1.2s ease;
     text-align:center;
     letter-spacing:1px;
     font-weight:600;
+    z-index:3;
 }
 
 .final-message.show{
     opacity:1;
     transform:translateX(-50%) scale(1);
-    box-shadow:0 0 35px rgba(255,0,150,0.8);
     animation:finalGlow 2s infinite alternate;
+}
+
+/* Seni seviyorum yazısı */
+.love-message{
+    position:fixed;
+    bottom:calc(env(safe-area-inset-bottom, 0px) + 95px);
+    left:50%;
+    width:max-content;
+    max-width:90%;
+    transform:translateX(-50%) scale(0.6);
+    padding:16px 40px;
+    font-size:clamp(22px,5vw,34px);
+    border-radius:40px;
+    background:linear-gradient(45deg,rgba(255,46,99,0.35),rgba(255,0,200,0.35));
+    border:1px solid rgba(255,255,255,0.35);
+    box-shadow:0 0 35px rgba(255,0,120,0.8);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 1.2s ease, transform 1.2s ease;
+    text-align:center;
+    font-weight:700;
+    z-index:3;
+}
+.love-message.show{
+    opacity:1;
+    transform:translateX(-50%) scale(1);
+    animation:loveBeat 1.2s infinite ease-in-out;
+}
+@keyframes loveBeat{
+    0%,100%{transform:translateX(-50%) scale(1)}
+    50%{transform:translateX(-50%) scale(1.08)}
 }
 
 @keyframes finalGlow{
@@ -128,25 +174,20 @@ h1{
     to{filter:brightness(1.3)}
 }
 
-/* Mobil küçültme */
 @media(max-width:768px){
-    .heart{
-        width:55px;
-        height:55px;
-    }
+    .heart{width:55px;height:55px}
     .heart::before,
-    .heart::after{
-        width:55px;
-        height:55px;
-    }
+    .heart::after{width:55px;height:55px}
     .heart::before{top:-27px}
     .heart::after{left:27px}
 }
+
 .confetti{
     position:absolute;
     width:6px;
     height:12px;
     pointer-events:none;
+    z-index:4;
 }
 </style>
 </head>
@@ -161,66 +202,76 @@ h1{
     ✨ Sonsuza Dek Sen ✨
 </div>
 
+<div class="love-message" id="loveMsg">
+    💖 Seni Seviyorum 💖
+</div>
+
 <script>
 const area = document.getElementById("area");
 const finalMsg = document.getElementById("finalMsg");
+const loveMsg = document.getElementById("loveMsg");
 
 let audioCtx;
 let score = 0;
 
-const notes = {
-    red: 523.25,
-    pink: 659.25,
-    purple: 783.99,
-    blue: 880
-};
+const notes = { red: 523.25, pink: 659.25, purple: 783.99, blue: 880 };
 
 const colors = [
-    {name:"red", value:"#ff2e63"},
-    {name:"pink", value:"#ff00c8"},
+    {name:"red",    value:"#ff2e63"},
+    {name:"pink",   value:"#ff00c8"},
     {name:"purple", value:"#8338ec"},
-    {name:"blue", value:"#00f5ff"}
+    {name:"blue",   value:"#00f5ff"}
 ];
 
 function initAudio(){
     if(!audioCtx){
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
+    if(audioCtx.state === "suspended") audioCtx.resume();
 }
 
 function playNote(freq){
     if(!audioCtx) return;
-
+    const t = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
 
     osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.3, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
 
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.4);
+    osc.start(t);
+    osc.stop(t + 0.4);
 }
 
 function createHeart(){
     const heart = document.createElement("div");
-    heart.className="heart";
+    heart.className = "heart";
 
     const colorObj = colors[Math.floor(Math.random()*colors.length)];
-    heart.style.background=colorObj.value;
-    heart.style.color=colorObj.value;
+    heart.style.background = colorObj.value;
+    heart.style.color = colorObj.value;
     heart.dataset.note = notes[colorObj.name];
 
-    heart.style.left=Math.random()*(area.clientWidth-80)+"px";
-    heart.style.top=Math.random()*(area.clientHeight-200)+120+"px";
+    // Kalbin taşan kısımları ekran dışına çıkmasın diye kenar boşlukları
+    const w = area.clientWidth, h = area.clientHeight;
+    const size = heart.offsetWidth || 70;
+    const minX = 60, maxX = Math.max(minX, w - 130);
+    const minY = 130, maxY = Math.max(minY, h - 150);
+    heart.style.left = (minX + Math.random()*(maxX - minX)) + "px";
+    heart.style.top  = (minY + Math.random()*(maxY - minY)) + "px";
 
-    heart.addEventListener("click", ()=>{ initAudio(); explode(heart); });
-    heart.addEventListener("touchstart", ()=>{ initAudio(); explode(heart); });
+    // Tek olay: pointerdown (click+touchstart çift tetiklenmesi engellendi)
+    heart.addEventListener("pointerdown", (e)=>{
+        e.preventDefault();
+        if(heart.dataset.popped) return;
+        heart.dataset.popped = "1";
+        initAudio();
+        explode(heart);
+    });
 
     area.appendChild(heart);
 }
@@ -230,32 +281,29 @@ function explode(heart){
     score++;
 
     const rect = heart.getBoundingClientRect();
-    const centerX = rect.left + rect.width/2;
-    const centerY = rect.top + rect.height/2;
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    const color = heart.style.background;
 
     for(let i=0;i<20;i++){
-        const p=document.createElement("div");
-        p.className="particle";
-        p.style.background=heart.style.background;
-        p.style.left=centerX+"px";
-        p.style.top=centerY+"px";
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.background = color;
+        p.style.left = cx + "px";
+        p.style.top = cy + "px";
         area.appendChild(p);
 
-        const angle=Math.random()*2*Math.PI;
-        const distance=80+Math.random()*50;
-
-        const x=Math.cos(angle)*distance;
-        const y=Math.sin(angle)*distance;
+        const angle = Math.random()*2*Math.PI;
+        const distance = 80 + Math.random()*50;
+        const x = Math.cos(angle)*distance;
+        const y = Math.sin(angle)*distance;
 
         p.animate([
             { transform:"translate(0,0)", opacity:1 },
             { transform:`translate(${x}px,${y}px)`, opacity:0 }
-        ],{
-            duration:700,
-            easing:"ease-out"
-        });
+        ],{ duration:700, easing:"ease-out", fill:"forwards" });
 
-        setTimeout(()=>p.remove(),700);
+        setTimeout(()=>p.remove(), 700);
     }
 
     heart.remove();
@@ -263,36 +311,39 @@ function explode(heart){
 
     if(score >= 10){
         finalMsg.classList.add("show");
+        if(score % 3 === 0 || score === 10) createConfetti();
+    }
+
+    // "Sonsuza Dek Sen"den 4 patlama sonra
+    if(score >= 14 && !loveMsg.classList.contains("show")){
+        loveMsg.classList.add("show");
         createConfetti();
     }
 }
 
 function createConfetti(){
+    const h = area.clientHeight;
     for(let i=0;i<20;i++){
-        const c=document.createElement("div");
-        c.className="confetti";
-        c.style.left=Math.random()*window.innerWidth+"px";
-        c.style.top="-20px";
-        c.style.background=colors[Math.floor(Math.random()*colors.length)].value;
-        document.body.appendChild(c);
-
-        const fall=Math.random()*window.innerHeight+200;
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random()*(area.clientWidth - 6) + "px";
+        c.style.top = "-20px";
+        c.style.background = colors[Math.floor(Math.random()*colors.length)].value;
+        area.appendChild(c);
 
         c.animate([
-            {transform:"translateY(0) rotate(0deg)"},
-            {transform:`translateY(${fall}px) rotate(720deg)`}
-        ],{
-            duration:3000+Math.random()*2000,
-            easing:"linear"
-        });
+            {transform:"translateY(0) rotate(0deg)", opacity:1},
+            {transform:`translateY(${h + 40}px) rotate(720deg)`, opacity:1}
+        ],{ duration:3000 + Math.random()*2000, easing:"linear", fill:"forwards" });
 
-        setTimeout(()=>c.remove(),5000);
+        setTimeout(()=>c.remove(), 5200);
     }
 }
 
-for(let i=0;i<6;i++){
-    createHeart();
-}
+// Sayfa kaymasına karşı ek önlem (iOS Safari)
+document.addEventListener("touchmove", e=>e.preventDefault(), {passive:false});
+
+for(let i=0;i<6;i++) createHeart();
 </script>
 
 </body>
